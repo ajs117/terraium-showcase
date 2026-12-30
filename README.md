@@ -1,6 +1,6 @@
 # Terraium showcase
 
-Pictures and a film from Terraium, a home-made Earth worked out from physics.
+Earth, just as nature made it. Pictures and a film from Terraium, a world worked out from physics.
 
 **See it: https://ajs117.github.io/Terraium/**
 
