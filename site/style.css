@@ -9,13 +9,12 @@ a:focus-visible, video:focus-visible { outline: 2px solid var(--sand); outline-o
 h1, h2, h3 { font-family: Terraium, "Avenir Next", system-ui, sans-serif; font-weight: 400; font-synthesis: none; }
 h1, h2, h3 { color: var(--ice); }
 h1, h2 { line-height: 1.12; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(2.7rem, 4.5vw, 4.6rem); text-transform: uppercase; letter-spacing: .2em; margin-right: -.2em; white-space: nowrap; }
 h2 { font-size: clamp(2.1rem, 3.5vw, 3.2rem); }
 p { margin: 0; max-width: 34em; }
 
 .hero { display: grid; grid-template-columns: minmax(20rem, 38fr) 62fr; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
 .hero-text { padding: 2rem 0 2rem clamp(1.25rem, 5vw, 5rem); display: grid; gap: 1.25rem; position: relative; z-index: 1; }
-.mark { width: clamp(4.6rem, 7vw, 6.5rem); height: auto; margin: 0 0 1rem -.35rem; }
+.logo { width: min(100%, 27rem); height: auto; margin-bottom: 1rem; }
 .lead { font: clamp(1.35rem, 1.9vw, 1.7rem)/1.35 Terraium, system-ui, sans-serif; color: var(--ice); text-wrap: balance; }
 .hero-text p:not(.lead) { color: var(--dim); }
 .globe img { width: 112%; max-width: none; }
@@ -66,7 +65,7 @@ footer ul { padding-left: 1.1rem; margin: 1rem 0 0; max-width: 62rem; display: g
 
 @media (max-width: 860px) {
   .hero { display: flex; flex-direction: column-reverse; min-height: 0; }
-  .hero-text { padding: 0 1.25rem 3rem; margin-top: -1rem; }
+  .hero-text { padding: 0 1.25rem 3rem; margin-top: 1.5rem; }
   .globe { width: 100%; } .globe img { width: 100%; }
   .text { grid-template-columns: 1fr; padding-top: 1.4rem; }
   .first { margin-top: 1.5rem; }

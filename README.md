@@ -18,7 +18,7 @@ The measurements behind the pictures and their credits are at the foot of the pa
 
 ## Logo and typeface
 
-Both are our own. `brand/make_font.py` draws the letters from strokes and writes `site/font/`; `brand/make_logo.py` then writes the logo files in `site/brand/`. The e's bar and the globe's equator lean by 23.4 degrees, the tilt of the Earth's axis; the T's bar bends like the horizon from orbit.
+Both are our own. `brand/make_font.py` draws the letters from strokes and writes `site/font/`; `brand/make_logo.py` then writes the logo files in `site/brand/`. The T's bar bends like the horizon from orbit, the e's bar leans by 23.4 degrees, the tilt of the Earth's axis, and in the logo the A is a bare peak.
 
     pip install shapely fonttools brotli
     python3 brand/make_font.py && python3 brand/make_logo.py
