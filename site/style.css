@@ -1,0 +1,64 @@
+@font-face { font-family: Terraium; src: url(font/terraium.woff2) format("woff2"); font-display: swap; }
+:root { --sea: #7fb0ee; --sand: #e2b48c; --ice: #e6edf8; --dim: #a3aec0; --line: #1d2530; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: #000; color-scheme: dark; }
+body { margin: 0; color: var(--ice); font: 17px/1.55 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif; }
+img { display: block; width: 100%; height: auto; }
+a { color: var(--sea); }
+a:focus-visible, video:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }
+h1, h2, h3 { font-family: Terraium, "Avenir Next", system-ui, sans-serif; font-weight: 400; font-synthesis: none; }
+h1, h2 { line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(3.2rem, 8vw, 7rem); }
+h2 { font-size: clamp(1.8rem, 3.6vw, 3rem); }
+p { margin: 0; max-width: 34em; }
+
+.hero { display: grid; grid-template-columns: minmax(20rem, 38fr) 62fr; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
+.hero-text { padding: 2rem 0 2rem clamp(1.25rem, 5vw, 5rem); display: grid; gap: 1.25rem; position: relative; z-index: 1; }
+.mark { width: clamp(5.5rem, 9vw, 8.5rem); height: auto; margin-left: -.4rem; }
+.lead { font-size: clamp(1.25rem, 1.9vw, 1.65rem); line-height: 1.35; text-wrap: pretty; }
+.hero-text p:not(.lead) { color: var(--dim); }
+.globe img { width: 112%; max-width: none; }
+
+section { margin-top: clamp(4.5rem, 10vw, 9rem); }
+.first { margin-top: 1rem; }
+.text { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem 4rem; padding: 2rem clamp(1.25rem, 5vw, 5rem) 0; max-width: 92rem; }
+.where { color: var(--sand); margin-top: .7rem; max-width: 22em; }
+.prose { display: grid; gap: 1rem; font-size: 1.08rem; }
+.prose p { max-width: 38em; text-wrap: pretty; }
+video { display: block; width: 100%; height: auto; max-height: 100vh; background: #000; }
+.physics .part { margin: 3.2rem clamp(1.25rem, 5vw, 5rem) 0; color: var(--sand); font-size: 1.3rem; }
+.items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.2rem 3rem; margin: 1.4rem clamp(1.25rem, 5vw, 5rem) 0; max-width: 82rem; }
+.items h3 { margin: 0 0 .4rem; font-size: 1.4rem; }
+.items p { color: #c3ccda; text-wrap: pretty; }
+.plan { margin: 1.4rem clamp(1.25rem, 5vw, 5rem) 0; padding: 0; list-style-position: inside; max-width: 56rem; }
+.plan li { padding: .85rem 0; border-top: 1px solid var(--line); color: #c3ccda; }
+.plan li::marker { color: var(--dim); }
+.plan strong { color: var(--ice); margin-right: .4rem; }
+strong { font-weight: 600; }
+.wide { display: block; }
+.wide img { max-height: 100vh; object-fit: cover; }
+
+.pair, .seas { display: grid; gap: 4px; }
+.pair { grid-template-columns: 1fr 1fr; margin-top: 3rem; }
+.pair figcaption { position: static; padding: .6rem 1.25rem 0; text-align: center; color: var(--dim); }
+.seas { grid-template-columns: 2560fr 860fr; }
+figure { margin: 0; position: relative; }
+figcaption { position: absolute; left: 1rem; bottom: .8rem; font-size: .95rem; }
+.seas figcaption { color: #0c1a30; background: #e6edf8; padding: .15rem .55rem; border-radius: 2px; }
+
+
+footer { margin-top: clamp(5rem, 10vw, 9rem); padding: 2.5rem clamp(1.25rem, 5vw, 5rem) 4rem; border-top: 1px solid var(--line); color: var(--dim); font-size: .88rem; }
+footer h2 { font-size: 1.3rem; color: var(--ice); margin-bottom: .8rem; }
+footer ul { padding-left: 1.1rem; margin: 1rem 0 0; max-width: 62rem; display: grid; gap: .5rem; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .hero { display: flex; flex-direction: column-reverse; min-height: 0; }
+  .hero-text { padding: 0 1.25rem 3rem; margin-top: -1rem; }
+  .globe { width: 100%; } .globe img { width: 100%; }
+  .text { grid-template-columns: 1fr; padding-top: 1.4rem; }
+  .first { margin-top: 1.5rem; }
+}
+@media (max-width: 700px) {
+  .pair, .seas { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
