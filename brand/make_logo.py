@@ -1,32 +1,33 @@
 #!/usr/bin/env python3
-"""Writes Terraium's logo: a globe cut along its equator, tilted by 23.4 degrees like the Earth's axis, with the
-air as a thin blue line on the sunlit side. Run make_font.py first; the name is set in our own typeface as outlines."""
-import math
+"""Writes Terraium's logo: a globe caught by a slim edge of sunlight, its axis and equator tilted by 23.4 degrees
+like the Earth's. The name stands beside it in our own typeface, in spaced capitals, as outlines."""
+import math, subprocess, sys, tempfile
 from pathlib import Path
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-SITE = Path(__file__).resolve().parent.parent / 'site'
-OUT = SITE / 'brand'; OUT.mkdir(exist_ok=True)
-WHITE, AIR = '#e6edf8', '#5aa2ff'
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / 'site/brand'; OUT.mkdir(exist_ok=True)
+LIGHT, AIR = '#eef2f8', '#8dbdf2'
 
-def on(r, a): return f'{50 + r * math.cos(math.radians(a)):.2f} {50 - r * math.sin(math.radians(a)):.2f}'
-def mark(colour=WHITE, air=AIR, cut=6.5):
-    return (f'<mask id="equator"><rect width="100" height="100" fill="#fff"/><path d="M0 50Q50 74 100 50" transform="rotate(-23.4 50 50)" fill="none" stroke="#000" stroke-width="{cut}"/></mask>'
-            f'<circle cx="50" cy="50" r="35" fill="{colour}" mask="url(#equator)"/>'
-            f'<path d="M{on(44, 75)}A44 44 0 0 0 {on(44, 205)}" fill="none" stroke="{air}" stroke-width="4" stroke-linecap="round"/>')
+def mark(light=LIGHT, air=AIR, r=42, rim=1.0, shift=52, line=1.6):
+    far = math.hypot(r, shift)                            # the edge of night: a wider circle through both poles
+    return (f'<circle cx="50" cy="50" r="{r - rim / 2}" fill="none" stroke="{light}" stroke-width="{rim}" opacity=".5"/>'
+            f'<path d="M50 {50 - r}A{r} {r} 0 0 0 50 {50 + r}A{far:.2f} {far:.2f} 0 0 1 50 {50 - r}Z" transform="rotate(23.4 50 50)" fill="{light}"/>'
+            f'<path d="M8 50Q50 {72 - line} 92 50Q50 {72 + line} 8 50Z" transform="rotate(-23.4 50 50)" fill="{air}"/>')
 def svg(box, body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}"><title>Terraium</title>{body}</svg>\n'
 
-font = TTFont(SITE / 'font/terraium.ttf'); glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
-scale = 100 / font['head'].unitsPerEm
-pen, x = SVGPathPen(glyphs, lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')), 0
-for ch, after in zip('Terraium', (-6.2, 0, 0, -1.8, 0, 0, 0, 0)):      # the typeface's own kerning
-    glyphs[cmap[ord(ch)]].draw(TransformPen(pen, (scale, 0, 0, -scale, 112 + x, 85))); x += glyphs[cmap[ord(ch)]].width * scale + after
-name = f'<path d="{pen.getCommands()}" fill="%s"/>'
-wide = f'0 0 {112 + x + 4:.0f} 100'
+with tempfile.TemporaryDirectory() as tmp:
+    subprocess.run([sys.executable, HERE / 'make_font.py', tmp, '40'], check=True)
+    font = TTFont(Path(tmp) / 'terraium.ttf')
+glyphs, cmap, scale, x = font.getGlyphSet(), font.getBestCmap(), 76 / font['head'].unitsPerEm, 126
+pen = SVGPathPen(glyphs, lambda v: f'{v:.2f}'.rstrip('0').rstrip('.'))
+for ch in 'TERRAIUM':
+    glyphs[cmap[ord(ch)]].draw(TransformPen(pen, (scale, 0, 0, -scale, x, 76.6))); x += glyphs[cmap[ord(ch)]].width * scale + 15
+name, wide = f'<path d="{pen.getCommands()}" fill="%s"/>', f'0 0 {x - 8:.0f} 100'
 (OUT / 'mark.svg').write_text(svg('0 0 100 100', mark()))
-(OUT / 'logo.svg').write_text(svg(wide, mark() + name % WHITE))
-(OUT / 'logo-dark.svg').write_text(svg(wide, mark('#0b1626', '#2f6fd0') + name % '#0b1626'))
-# In a browser tab the air line would be a smudge: a bigger globe and a wider cut instead.
-(OUT / 'favicon.svg').write_text(svg('12 12 76 76', f'<circle cx="50" cy="50" r="38" fill="#000"/>' + mark(cut=9).split('<path d="M%s' % on(44, 75))[0]))
+(OUT / 'logo.svg').write_text(svg(wide, mark() + name % LIGHT))
+(OUT / 'logo-dark.svg').write_text(svg(wide, mark('#0b1626', '#3f78c4') + name % '#0b1626'))
+# In a browser tab the fine lines would vanish, so everything there is heavier.
+(OUT / 'favicon.svg').write_text(svg('6 6 88 88', '<circle cx="50" cy="50" r="44" fill="#000"/>' + mark(rim=4, shift=30, line=5)))

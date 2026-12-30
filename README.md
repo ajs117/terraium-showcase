@@ -22,3 +22,7 @@ Both are our own. `brand/make_font.py` draws the letters from strokes and writes
 
     pip install shapely fonttools brotli
     python3 brand/make_font.py && python3 brand/make_logo.py
+
+## Sign-ups
+
+The page is static, so a form service has to receive the names. Put its address into `SIGN_UP` at the foot of `site/index.html`; while that is empty, the button and the form stay hidden.

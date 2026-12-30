@@ -3,7 +3,7 @@
 
 Every letter is a path of one even stroke. Two details make it ours: the e's bar leans by 23.4 degrees, the
 tilt of the Earth's axis, and the T's bar bends like a horizon seen from orbit.
-Needs: pip install shapely fonttools brotli
+Usage: make_font.py [folder] [stroke width]. Needs: pip install shapely fonttools brotli
 """
 import math, sys
 from pathlib import Path
@@ -14,7 +14,8 @@ from shapely.geometry import LineString, Point, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-W, X, CAP, ASC, DESC, OV = 78, 500, 700, 740, -200, 9   # stroke, x-height, capitals, ascender, descender, overshoot
+W = int(sys.argv[2]) if len(sys.argv) > 2 else 46          # a light, even stroke
+X, CAP, ASC, DESC, OV = 452, 700, 760, -210, 7   # x-height, capitals, ascender, descender, overshoot
 H, TILT = W / 2, 23.4
 R, RY = 218, (X + 2 * OV - W) / 2                        # the round letters' middle line
 CY = X / 2
@@ -26,7 +27,7 @@ def st(*paths, join=2):
     return unary_union([LineString(p).buffer(H, cap_style=2, join_style=join, mitre_limit=8, quad_segs=48) for p in paths])
 def ring(cx, cy, rx, ry): return st(arc(cx, cy, rx, ry, 0, 360, 240) + arc(cx, cy, rx, ry, 0, 8, 2))
 def cut(g, lo, hi): return g.intersection(box(-900, lo, 2000, hi))
-def dot(x, y, r=52): return Point(x, y).buffer(r, quad_segs=24)
+def dot(x, y, r=40): return Point(x, y).buffer(r, quad_segs=24)
 def dia(*p, lo=0, hi=X):                                  # slanted strokes: run on past the lines, then cut level
     out = []
     for (x0, y0), (x1, y1) in p:
@@ -42,6 +43,7 @@ def ess(cx, top, r1, r2, mid=None):
     t, b = top + OV - H, -OV + H; m = mid or (t + b) / 2 + 6
     return arc(cx, (t + m) / 2, r1, (t - m) / 2, 38, 270) + arc(cx, (m + b) / 2, r2, (m - b) / 2, 90, -145)
 
+BM, BR = (CAP - H + 309) / 2, (CAP - H - 309) / 2         # the bowl of P and R
 CR, CRY = 310, (CAP + 2 * OV - W) / 2
 G = {
  'a': U([ring(B, CY, R, RY), st([(H + 2 * R, 0), (H + 2 * R, X)])]),
@@ -71,7 +73,7 @@ G = {
  'y': U([dia(((40, X), (226, 20)), lo=0), dia(((412, X), (146, DESC)), lo=DESC)]),
  'z': st([(20, X - H), (372, X - H), (52, H), (400, H)]),
  'A': U([dia(((45, 0), (305, CAP)), ((565, 0), (305, CAP)), hi=CAP), st([(140, 218), (470, 218)])]),
- 'B': U([st([(H, 0), (H, CAP)]), st([(H, CAP - H), (255, CAP - H)] + arc(255, 512, 140, 149, 90, -90) + [(H, 363)]), st([(H, 363), (275, 363)] + arc(275, 201, 165, 162, 90, -90) + [(H, H)])]),
+ 'B': U([st([(H, 0), (H, CAP)]), st([(H, CAP - H), (255, CAP - H)] + arc(255, (CAP - H + 363) / 2, 140, (CAP - H - 363) / 2, 90, -90) + [(H, 363)]), st([(H, 363), (275, 363)] + arc(275, (363 + H) / 2, 165, (363 - H) / 2, 90, -90) + [(H, H)])]),
  'C': st(arc(H + CR, CAP / 2, CR, CRY, 44, 316)),
  'D': st([(H, H), (H, CAP - H), (240, CAP - H)] + arc(240, CAP / 2, 285, CAP / 2 - H, 90, -90) + [(H, H), (H, 200)]),
  'E': st([(430, CAP - H), (H, CAP - H), (H, H), (440, H)], [(H, 362), (390, 362)]),
@@ -85,9 +87,9 @@ G = {
  'M': U([st([(H, 0), (H, CAP)], [(662, 0), (662, CAP)]), st([(-15, 798), (350, 135), (715, 798)]).intersection(box(0, 0, 701, CAP))]),
  'N': U([st([(H, 0), (H, CAP)], [(560, 0), (560, CAP)]), dia(((H, CAP), (560, 0)), hi=CAP).intersection(box(0, 0, 599, CAP))]),
  'O': ring(H + CR, CAP / 2, CR, CRY),
- 'P': st([(H, 0), (H, CAP - H), (270, CAP - H)] + arc(270, 485, 170, 176, 90, -90) + [(H, 309)]),
+ 'P': st([(H, 0), (H, CAP - H), (270, CAP - H)] + arc(270, BM, 170, BR, 90, -90) + [(H, 309)]),
  'Q': U([ring(H + CR, CAP / 2, CR, CRY), st([(400, 200), (640, -30)])]),
- 'R': U([st([(H, 0), (H, CAP - H), (270, CAP - H)] + arc(270, 485, 170, 176, 90, -90) + [(H, 309)]), cut(st([(255, 330), (490, -60)]), 0, CAP)]),
+ 'R': U([st([(H, 0), (H, CAP - H), (270, CAP - H)] + arc(270, BM, 170, BR, 90, -90) + [(H, 309)]), cut(st([(255, 330), (490, -60)]), 0, CAP)]),
  'S': st(ess(235, CAP, 182, 196)),
  'T': U([st(arc(275, CAP - H - 1454, 1430, 1454, 101, 79)), st([(275, 0), (275, CAP - H)])]),
  'U': st([(H, CAP)] + arc(H + 240, H - OV + 240, 240, 240, 180, 360) + [(H + 480, CAP)]),
