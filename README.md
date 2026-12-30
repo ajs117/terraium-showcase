@@ -26,3 +26,7 @@ Both are our own. `brand/make_font.py` draws the letters from strokes and writes
 ## Sign-ups
 
 The page is static, so a form service has to receive the names. Put its address into `SIGN_UP` at the foot of `site/index.html`; while that is empty, the button and the form stay hidden.
+
+## Licence
+
+Closed: all rights reserved. You may look, and share links. Anything else needs written permission. See [LICENSE](LICENSE).

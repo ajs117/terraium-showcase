@@ -63,6 +63,8 @@ footer { margin-top: clamp(5rem, 10vw, 9rem); padding: 2.5rem clamp(1.25rem, 5vw
 footer h2 { font-size: 1.3rem; color: var(--ice); margin-bottom: .8rem; }
 footer ul { padding-left: 1.1rem; margin: 1rem 0 0; max-width: 62rem; display: grid; gap: .5rem; overflow-wrap: anywhere; }
 
+.rights { margin-top: 2rem; color: var(--text); max-width: 46rem; }
+
 @media (max-width: 860px) {
   .hero { display: flex; flex-direction: column-reverse; min-height: 0; }
   .hero-text { padding: 0 1.25rem 3rem; margin-top: 1.5rem; }
