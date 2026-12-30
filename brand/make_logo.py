@@ -19,11 +19,12 @@ def mark(colour=WHITE, air=AIR, cut=6.5):
 def svg(box, body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}"><title>Terraium</title>{body}</svg>\n'
 
 font = TTFont(SITE / 'font/terraium.ttf'); glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
-pen, x = SVGPathPen(glyphs, lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')), 0
-for ch, after in zip('Terraium', (-62, 0, 0, -18, 0, 0, 0, 0)):      # the typeface's own kerning
-    glyphs[cmap[ord(ch)]].draw(TransformPen(pen, (.1, 0, 0, -.1, 112 + x * .1, 85))); x += glyphs[cmap[ord(ch)]].width + after
+scale = 100 / font['head'].unitsPerEm
+pen, x = SVGPathPen(glyphs, lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')), 0
+for ch, after in zip('Terraium', (-6.2, 0, 0, -1.8, 0, 0, 0, 0)):      # the typeface's own kerning
+    glyphs[cmap[ord(ch)]].draw(TransformPen(pen, (scale, 0, 0, -scale, 112 + x, 85))); x += glyphs[cmap[ord(ch)]].width * scale + after
 name = f'<path d="{pen.getCommands()}" fill="%s"/>'
-wide = f'0 0 {112 + x * .1 + 4:.0f} 100'
+wide = f'0 0 {112 + x + 4:.0f} 100'
 (OUT / 'mark.svg').write_text(svg('0 0 100 100', mark()))
 (OUT / 'logo.svg').write_text(svg(wide, mark() + name % WHITE))
 (OUT / 'logo-dark.svg').write_text(svg(wide, mark('#0b1626', '#2f6fd0') + name % '#0b1626'))

@@ -20,11 +20,11 @@ R, RY = 218, (X + 2 * OV - W) / 2                        # the round letters' mi
 CY = X / 2
 COS, SIN = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
 
-def arc(cx, cy, rx, ry, a, b, n=48):
+def arc(cx, cy, rx, ry, a, b, n=120):
     return [(cx + rx * math.cos(math.radians(a + (b - a) * i / n)), cy + ry * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
 def st(*paths, join=2):
-    return unary_union([LineString(p).buffer(H, cap_style=2, join_style=join, mitre_limit=8, quad_segs=24) for p in paths])
-def ring(cx, cy, rx, ry): return st(arc(cx, cy, rx, ry, 0, 360, 96) + arc(cx, cy, rx, ry, 0, 8, 2))
+    return unary_union([LineString(p).buffer(H, cap_style=2, join_style=join, mitre_limit=8, quad_segs=48) for p in paths])
+def ring(cx, cy, rx, ry): return st(arc(cx, cy, rx, ry, 0, 360, 240) + arc(cx, cy, rx, ry, 0, 8, 2))
 def cut(g, lo, hi): return g.intersection(box(-900, lo, 2000, hi))
 def dot(x, y, r=52): return Point(x, y).buffer(r, quad_segs=24)
 def dia(*p, lo=0, hi=X):                                  # slanted strokes: run on past the lines, then cut level
@@ -118,30 +118,31 @@ def sides(ch):
     r = 44 if ch in ROUND_R else 22 if ch in SLANT + 'krEFKLPRc' else 72
     return l, r
 
+K = 4                                                     # font units per drawing unit: keeps curves smooth when set large
 name = lambda c: f'uni{ord(c):04X}'
 order, cmap, glyphs, metrics = ['.notdef', 'space'], {32: 'space'}, {}, {}
 def pen_of(g, dx):
     pen = TTGlyphPen(None)
     for poly in ([g] if g.geom_type == 'Polygon' else g.geoms):
         if poly.area < 60: continue
-        poly = orient(poly.simplify(0.35), -1)
+        poly = orient(poly.simplify(0.06), -1)
         for loop in [poly.exterior, *poly.interiors]:
-            pts = [(round(x + dx), round(y)) for x, y in loop.coords[:-1]]
+            pts = [(round(K * (x + dx)), round(K * y)) for x, y in loop.coords[:-1]]
             pts = [p for i, p in enumerate(pts) if p != pts[i - 1]]
             pen.moveTo(pts[0]); [pen.lineTo(p) for p in pts[1:]]; pen.closePath()
     return pen.glyph()
-glyphs['.notdef'] = pen_of(box(50, 0, 450, 700).difference(box(110, 60, 390, 640)), 0); metrics['.notdef'] = (500, 50)
-glyphs['space'] = TTGlyphPen(None).glyph(); metrics['space'] = (250, 0)
+glyphs['.notdef'] = pen_of(box(50, 0, 450, 700).difference(box(110, 60, 390, 640)), 0); metrics['.notdef'] = (500 * K, 50 * K)
+glyphs['space'] = TTGlyphPen(None).glyph(); metrics['space'] = (250 * K, 0)
 for ch, g in G.items():
     n = name(ch); l, r = sides(ch); x0, _, x1, _ = g.bounds
     order.append(n); cmap[ord(ch)] = n
-    glyphs[n] = pen_of(g, l - x0); metrics[n] = (round(x1 - x0 + l + r), l)
-fb = FontBuilder(1000, isTTF=True)
+    glyphs[n] = pen_of(g, l - x0); metrics[n] = (round(K * (x1 - x0 + l + r)), K * l)
+fb = FontBuilder(1000 * K, isTTF=True)
 fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
-fb.setupHorizontalHeader(ascent=900, descent=-250)
+fb.setupHorizontalHeader(ascent=900 * K, descent=-250 * K)
 fb.setupNameTable({'familyName': 'Terraium', 'styleName': 'Regular', 'uniqueFontIdentifier': 'Terraium 1.0', 'fullName': 'Terraium', 'psName': 'Terraium-Regular', 'version': 'Version 1.0'})
-fb.setupOS2(sTypoAscender=900, sTypoDescender=-250, usWinAscent=900, usWinDescent=250, sxHeight=X, sCapHeight=CAP); fb.setupPost()
-k = lambda a, b, v: f'  pos [{" ".join(map(name, a))}] [{" ".join(map(name, b))}] {v};\n'
+fb.setupOS2(sTypoAscender=900 * K, sTypoDescender=-250 * K, usWinAscent=900 * K, usWinDescent=250 * K, sxHeight=X * K, sCapHeight=CAP * K); fb.setupPost()
+k = lambda a, b, v: f'  pos [{" ".join(map(name, a))}] [{" ".join(map(name, b))}] {v * K};\n'
 addOpenTypeFeaturesFromString(fb.font, 'feature kern {\n' + k('T', 'aceomnopqrsuvwyz', -62) + k('VWY', 'aceogqdsu', -40) + k('A', 'TVWYvwy', -48) + k('LP', 'TVWYA', -50) + k('r', 'aceodgq', -18) + k('T', 'h', -4) + k('vwy', 'aceogqd', -10) + '} kern;')
 out = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent / 'site/font'); out.mkdir(parents=True, exist_ok=True)
 fb.save(out / 'terraium.ttf'); fb.font.flavor = 'woff2'; fb.font.save(out / 'terraium.woff2')
